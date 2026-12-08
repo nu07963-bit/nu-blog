@@ -37,8 +37,8 @@ async function heroHtml() {
   const [vis, med] = await Promise.all([q(`posts?select=slug&slug=in.(${all.map(i => i.slug).join(',')})`), q(`media?select=original_name,storage_path&original_name=in.(${all.map(i => i.file).join(',')})`)]);
   const ok = new Set(vis.map(v => v.slug)), full = Object.fromEntries(med.map(m => [m.original_name, m.storage_path]));
   const ph = all.filter(i => ok.has(i.slug) && full[i.file]).map(i => { const [x, y, w, r, z] = mob ? i.m : i.d, th = media('hero/' + i.file.replace(/\.[^.]+$/, '') + '.webp');
-    return `<a class="ph${i.f ? ' pol' : ''}" href="/post/${i.slug}" data-l style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg);z-index:${z}"><img alt="" loading="lazy" decoding="async" src="${th}" onerror="this.onerror=null;this.src='${media(full[i.file])}'"></a>`; }).join('');
-  return `<section class="hero"><div class="stage">${ph}<div class="veil"></div><div class="ttl"><b>Nữ</b><i lang="en">Learning, exploring and becoming</i></div></div></section>`;
+    return `<a class="ph${i.f ? ' pol' : ''}" href="/post/${i.slug}" data-l style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg);z-index:${z}">${i.f ? `<span><img alt="" loading="lazy" decoding="async" src="${th}" onerror="this.onerror=null;this.src='${media(full[i.file])}'"></span>` : `<img alt="" loading="lazy" decoding="async" src="${th}" onerror="this.onerror=null;this.src='${media(full[i.file])}'">`}</a>`; }).join('');
+  return `<section class="hero"><div class="stage">${ph}</div></section>`;
 }
 async function home() {
   meta('', '');
