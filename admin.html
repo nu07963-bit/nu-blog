@@ -1,0 +1,72 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin — Nữ</title>
+<style>
+:root{--bg:#f4f8fc;--ink:#233040;--mut:#6a7b8c;--ol:#5b8dbb;--olb:#dfecf8;--ln:#d8e4ef}@media(prefers-color-scheme:dark){:root{--bg:#141c25;--ink:#e6eef6;--mut:#8fa3b5;--ol:#8fb8e0;--olb:#1f2e3d;--ln:#2c3c4c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Times New Roman','Noto Serif',serif}.w{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px}p.m,.m{color:var(--mut);font-size:14px}
+input,select,button{font:inherit;font-size:15px;padding:7px 12px;border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:3px}button{cursor:pointer}.pri{background:var(--ol);color:#fff;border-color:var(--ol)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.s,.l{position:relative;aspect-ratio:4/5;background:var(--olb);cursor:pointer;overflow:hidden;border:2px solid transparent}.s img,.l img{width:100%;height:100%;object-fit:cover;display:block}
+.s.on{border-color:#e0a030}.s .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:22px;height:22px;padding:0;line-height:20px}.s .b{position:absolute;left:3px;bottom:3px;font-size:11px;background:rgba(255,255,255,.85);color:#233040;padding:0 4px;border-radius:2px}
+.s.em::after{content:"trống";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}.l:hover{border-color:var(--ol)}.l span{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:1.2;padding:2px 4px;background:rgba(255,255,255,.85);color:#233040;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{border:2px solid var(--ln);border-radius:8px;padding:8px;cursor:pointer;text-align:center;font-size:13px}.sw.on{border-color:#e0a030}.sw b{display:flex;height:26px;border-radius:5px;overflow:hidden;margin-bottom:4px}.sw b i{flex:1}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#233040;color:#fff;padding:8px 16px;border-radius:4px;display:none;z-index:9;max-width:90vw}
+</style></head><body><div class="w"><h1>Admin · Màu sắc và ảnh banner</h1><p class="m">Chọn ô ảnh muốn đổi, rồi bấm một ảnh trong thư viện bên dưới. Nhớ bấm “Lưu”.</p>
+<div id="login"><p><input id="em" type="email" placeholder="Email admin" autocomplete="username"> <input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password"> <button class="pri" id="go">Đăng nhập</button></p></div>
+<div id="app" hidden><div class="bar"><button class="pri" id="save">Lưu thay đổi</button><span id="st" class="m"></span><a class="m" href="/" target="_blank" style="margin-left:auto">Xem trang chủ ↗</a><button id="out">Đăng xuất</button></div>
+<h2>Màu sắc trang web</h2><p class="m">Chọn một bảng màu có sẵn, hoặc tự chọn màu nền và màu nhấn. Màu áp dụng cho cả trang web sau khi bấm “Lưu màu”.</p><div class="g" id="pal" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+<p>Màu nền <input type="color" id="cb1"> &nbsp; Màu nhấn <input type="color" id="cb2"> &nbsp; <button class="pri" id="svt">Lưu màu</button></p>
+<h2>Banner hiện tại <span class="m" id="cnt"></span></h2><div class="g" id="slots"></div>
+<h2>Thư viện ảnh (bài đã công khai)</h2><p><select id="cat"><option value="">Mọi chuyên mục</option></select> <input id="q" placeholder="Tìm theo tiêu đề bài"> <span class="m" id="hint"></span></p><div class="g" id="lib"></div><p><button id="more" hidden>Xem thêm</button></p></div></div><div id="msg"></div>
+<script type="module">
+import { SUPABASE_URL as U, SUPABASE_KEY as K } from './config.js';
+const $ = s => document.querySelector(s), media = p => `${U}/storage/v1/object/public/media/${p}`, stem = f => f.replace(/\.[^.]+$/, '');
+let tok = sessionStorage.getItem('tok'), hero = null, sel = -1, dirty = false, off = 0; const N = 48;
+const say = t => { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(say.t); say.t = setTimeout(() => m.style.display = 'none', 4500); };
+const hd = (x = {}) => ({ apikey: K, Authorization: 'Bearer ' + (tok || K), ...x });
+async function api(path, o = {}) { const r = await fetch(U + path, { ...o, headers: hd(o.headers) }); if (r.status === 401) { logout(); throw new Error('Phiên đăng nhập hết hạn, hãy đăng nhập lại.'); } if (!r.ok) throw new Error('Lỗi ' + r.status + ': ' + (await r.text()).slice(0, 150)); const t = await r.text(); return t ? JSON.parse(t) : null; }
+function logout() { tok = null; sessionStorage.removeItem('tok'); $('#login').hidden = false; $('#app').hidden = true; }
+$('#go').onclick = async () => { try { const r = await fetch(U + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#em').value.trim(), password: $('#pw').value }) }); const d = await r.json(); if (!d.access_token) return say('Sai email hoặc mật khẩu.'); tok = d.access_token; sessionStorage.setItem('tok', tok); start(); } catch (e) { say(e.message); } };
+$('#out').onclick = logout;
+function draw() {
+  $('#slots').innerHTML = hero.items.map((it, i) => `<div class="s${it.file ? '' : ' em'}${i === sel ? ' on' : ''}" data-i="${i}">${it.file ? `<img loading="lazy" src="${media('hero/' + stem(it.file) + '.webp')}" onerror="this.onerror=null;this.style.opacity=.25">` : ''}${it.m ? '<span class="b">📱</span>' : ''}${it.file ? '<button class="x" title="Bỏ ảnh này" data-x="' + i + '">✕</button>' : ''}</div>`).join('');
+  $('#cnt').textContent = `(${hero.items.filter(i => i.file).length} ảnh; ô có 📱 hiện cả trên điện thoại)`; $('#st').textContent = dirty ? 'Có thay đổi chưa lưu' : '';
+}
+$('#slots').onclick = e => { const x = e.target.dataset.x; if (x !== undefined) { hero.items[x].file = null; hero.items[x].slug = null; dirty = true; return draw(); } const s = e.target.closest('.s'); if (s) { sel = +s.dataset.i; draw(); $('#hint').textContent = 'Đã chọn ô #' + (sel + 1) + ' → bấm ảnh bên dưới để thay'; } };
+const LIB = 'media?select=original_name,storage_path,posts!inner(slug,title)&kind=eq.image&post_id=not.is.null&posts.status=eq.published';
+async function lib(reset) {
+  if (reset) { off = 0; $('#lib').innerHTML = ''; }
+  let p = `/rest/v1/${LIB}&limit=${N}&offset=${off}`; if ($('#cat').value) p += `&posts.category_id=eq.${$('#cat').value}`;
+  const q = $('#q').value.replace(/[*%"(),\\]/g, ' ').trim(); if (q) p += `&posts.title=ilike.*${encodeURIComponent(q)}*`;
+  let d; try { d = await api(p + '&order=posts(published_at).desc'); } catch (e) { d = await api(p); }
+  d.forEach(m => { const el = document.createElement('div'); el.className = 'l'; el.innerHTML = `<img loading="lazy" src="${media(m.storage_path)}"><span>${(m.posts.title || '').replace(/[<>&]/g, '')}</span>`; el.onclick = () => pick(m); $('#lib').appendChild(el); });
+  off += d.length; $('#more').hidden = d.length < N; if (!d.length && reset) $('#lib').innerHTML = '<p class="m">Không có ảnh phù hợp (bài phải đang công khai).</p>';
+}
+async function pick(m) {
+  if (sel < 0) return say('Hãy bấm chọn một ô ở “Banner hiện tại” trước.');
+  hero.items[sel].file = m.original_name; hero.items[sel].slug = m.posts.slug; dirty = true; draw(); say('Đã đặt ảnh vào ô #' + (sel + 1) + '. Đang tạo bản thu nhỏ…');
+  try { // tao ban thu nho 520px ngay trong trinh duyet de trang chu khong phai tai anh nang
+    const b = await createImageBitmap(await (await fetch(media(m.storage_path))).blob()), k = Math.min(1, 520 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/webp', .72)); await api(`/storage/v1/object/media/hero/${stem(m.original_name)}.webp`, { method: 'POST', headers: { 'Content-Type': 'image/webp', 'x-upsert': 'true' }, body: blob }); say('Xong. Nhớ bấm “Lưu thay đổi”.'); draw();
+  } catch (e) { say('Đã chọn ảnh (chưa tạo được bản thu nhỏ, trang chủ sẽ tạm dùng ảnh gốc). Nhớ bấm Lưu.'); }
+}
+$('#save').onclick = async () => { try { const r = await api('/rest/v1/site_settings?key=eq.hero', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ value: hero }) }); if (!r || !r.length) return say('Không lưu được: tài khoản này chưa được cấp quyền admin (chạy file 02_cap_quyen_admin.sql).'); dirty = false; draw(); say('Đã lưu! Tải lại trang chủ (Ctrl+F5) để xem.'); } catch (e) { say(e.message); } };
+$('#more').onclick = () => lib(false); $('#cat').onchange = () => lib(true); let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => lib(true), 400); };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+const PRE = { 'Xanh trời': ['#f4f8fc', '#233040', '#6a7b8c', '#5b8dbb', '#dfecf8', '#d8e4ef', '#fbf6ea'], 'Kem': ['#fbf6ea', '#3a3126', '#8a7d6a', '#b08a5a', '#f1e5cc', '#e6dcc6', '#fffaf0'], 'Xanh lá nhạt': ['#f3f6ee', '#2c3a2c', '#6f8068', '#7e9a6a', '#e1ebd5', '#d6e0c9', '#fbf8ee'], 'Hồng phấn': ['#fdf4f4', '#3b2a2e', '#8c7078', '#d98b9a', '#f8e1e5', '#efd5da', '#fffaf5'], 'Tím oải hương': ['#f6f3fb', '#2f2b3d', '#766f8c', '#9a86c9', '#e6def5', '#dcd3ee', '#fbf7f0'], 'Vàng bơ': ['#fffbea', '#3a3520', '#8a8160', '#d9b04a', '#f8edc4', '#eee3b8', '#fffaf0'], 'Cam đào': ['#fff5ee', '#3b2d26', '#8f7566', '#e39a76', '#fbe3d4', '#f1d6c5', '#fffaf3'], 'Xám sương': ['#f3f5f6', '#272d31', '#707a82', '#7c8e9c', '#e1e7eb', '#d5dce1', '#faf7f1'] };
+let theme = null;
+const tk = a => ({ bg: a[0], ink: a[1], mut: a[2], accent: a[3], soft: a[4], ln: a[5], paper: a[6] });
+function applyTheme(t) { const m = { bg: '--bg', ink: '--ink', mut: '--mut', accent: '--ol', soft: '--olb', ln: '--ln' }; for (const k in m) if (t[k]) document.documentElement.style.setProperty(m[k], t[k]); }
+const mix = (h, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - p) + 255 * p).toString(16).padStart(2, '0')).join('');
+function drawPal() { $('#pal').innerHTML = Object.entries(PRE).map(([n, a]) => `<div class="sw${theme && theme.bg === a[0] && theme.accent === a[3] ? ' on' : ''}" data-n="${n}"><b><i style="background:${a[0]}"></i><i style="background:${a[4]}"></i><i style="background:${a[3]}"></i></b>${n}</div>`).join(''); if (theme) { $('#cb1').value = theme.bg; $('#cb2').value = theme.accent; } }
+$('#pal').onclick = e => { const c = e.target.closest('.sw'); if (!c) return; theme = { preset: c.dataset.n, ...tk(PRE[c.dataset.n]) }; applyTheme(theme); drawPal(); };
+$('#cb1').oninput = $('#cb2').oninput = () => { theme = { ...(theme || tk(PRE['Xanh trời'])), preset: 'custom', bg: $('#cb1').value, accent: $('#cb2').value, soft: mix($('#cb2').value, .82), ln: mix($('#cb2').value, .72) }; applyTheme(theme); };
+$('#svt').onclick = async () => { try { let r = await api('/rest/v1/site_settings?key=eq.theme', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ value: theme }) }); if (!r || !r.length) r = await api('/rest/v1/site_settings', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ key: 'theme', value: theme }) }); say(r && r.length ? 'Đã lưu màu! Tải lại trang web (Ctrl+F5) để xem.' : 'Không lưu được: tài khoản chưa có quyền admin.'); } catch (e) { say(e.message); } };
+async function start() {
+  try {
+    const [h, cats, th] = await Promise.all([api('/rest/v1/site_settings?key=eq.hero&select=value'), api('/rest/v1/categories?select=id,name&order=sort_order'), api('/rest/v1/site_settings?key=eq.theme&select=value')]); theme = th[0] ? th[0].value : null; if (theme) applyTheme(theme);
+    if (!h.length) return say('Chưa có dòng "hero" trong site_settings (chạy file 04_trang_chu.sql).');
+    hero = h[0].value; $('#login').hidden = true; $('#app').hidden = false; $('#cat').innerHTML = '<option value="">Mọi chuyên mục</option>' + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); draw(); drawPal(); lib(true);
+  } catch (e) { say(e.message); }
+}
+if (tok) start();
+</script></body></html>
