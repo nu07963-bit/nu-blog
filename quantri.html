@@ -1,0 +1,163 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản trị — Nữ</title>
+<style>
+:root{--bg:#f4f8fc;--ink:#233040;--mut:#6a7b8c;--ol:#5b8dbb;--olb:#dfecf8;--ln:#d8e4ef;--paper:#fbf6ea}@media(prefers-color-scheme:dark){:root{--bg:#141c25;--ink:#e6eef6;--mut:#8fa3b5;--ol:#8fb8e0;--olb:#1f2e3d;--ln:#2c3c4c;--paper:#2a2923}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Times New Roman','Noto Serif','Batang',serif}.w{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:23px;margin:0 0 10px}h2{font-size:18px;margin:20px 0 8px}.m{color:var(--mut);font-size:14px}
+input,select,textarea,button,.b{font:inherit;font-size:15px;padding:6px 11px;border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:3px;max-width:100%}button,.b{cursor:pointer;text-decoration:none;display:inline-block}.pri{background:var(--ol);color:#fff;border-color:var(--ol)}.dg{color:#b3453d}
+.tabs{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--ln);display:flex;gap:6px;flex-wrap:wrap;z-index:5}.tabs button.on{background:var(--olb);border-color:var(--ol)}.tabs .r{margin-left:auto}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}.row .t{font-weight:600;overflow-wrap:anywhere}.row .acts{display:flex;gap:4px;flex-wrap:wrap}.row .acts button{padding:3px 9px;font-size:13px}
+.bd{font-size:12px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;color:var(--mut);margin-right:4px;white-space:nowrap}.bd.published{background:#e3f3e1;color:#2f6a2a}.bd.trash{background:#f6e3e1;color:#9a3b33}.bd.draft,.bd.pending_review{background:#fbf0d5;color:#7a5a10}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.f label{display:block;font-size:13px;color:var(--mut)}.f input,.f select{width:100%}
+#body{width:100%;min-height:380px;font-family:inherit;line-height:1.7}.tb{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.tb button{padding:3px 10px}#pv{border:1px solid var(--ln);padding:10px 16px;margin:10px 0;background:var(--paper)}#pv img{max-width:100%;display:block;margin:12px auto}#pv iframe{width:100%;aspect-ratio:16/9;border:0}#pv blockquote{margin:12px 0;padding:4px 14px;border-left:3px solid var(--ol);color:var(--mut)}
+#cvp{max-width:160px;display:block;margin-top:6px}.fe{display:flex;align-items:center;gap:6px;padding:4px 0}.fe span{flex:1}.card{border:1px solid var(--ln);padding:10px 12px;margin:8px 0;background:var(--paper);overflow-wrap:anywhere}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#233040;color:#fff;padding:8px 16px;border-radius:4px;display:none;z-index:9;max-width:90vw}#dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:20}#dlg .c{background:var(--bg);padding:16px;width:min(520px,92vw);max-height:80vh;overflow:auto;border-radius:6px}
+</style></head><body><div class="w"><h1>Quản trị · Nữ</h1>
+<div id="login"><p><input id="em" type="email" placeholder="Email admin" autocomplete="username"> <input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password"> <button class="pri" id="go">Đăng nhập</button></p></div>
+<div id="app" hidden><div class="tabs"><button data-t="posts" class="on">Bài viết</button><button data-t="edit">Viết / sửa bài</button><button data-t="inbox">Bình luận & tin nhắn</button><a class="b" href="/admin.html">Màu & banner ↗</a><a class="b" href="/" target="_blank">Xem web ↗</a><button id="out" class="r">Đăng xuất</button></div>
+<section id="t-posts"><h2>Bài nổi bật trên trang chủ <span class="m">(thứ tự từ trên xuống; bấm ★ ở bài để thêm)</span></h2><div id="feat"></div><button id="sfeat">Lưu thứ tự</button>
+<h2>Tất cả bài viết <span class="m" id="tot"></span></h2><p><select id="fs"><option value="">Trừ thùng rác</option><option value="published">Công khai</option><option value="pending_review">Chờ duyệt</option><option value="draft">Nháp</option><option value="private">Riêng tư</option><option value="scheduled">Hẹn giờ</option><option value="trash">Thùng rác</option></select> <select id="fc"><option value="">Mọi chuyên mục</option></select> <input id="fq" placeholder="Tìm theo tiêu đề"> <button class="pri" id="newp">+ Viết bài mới</button></p><div id="list"></div><p><button id="more" hidden>Xem thêm</button></p></section>
+<section id="t-edit" hidden><h2 id="et">Bài mới</h2><div class="f"><div style="grid-column:1/-1"><label>Tiêu đề</label><input id="title"></div><div><label>Chuyên mục</label><select id="cat"></select></div><div><label>Trạng thái</label><select id="status"><option value="draft">Nháp</option><option value="published">Công khai</option><option value="private">Riêng tư</option><option value="scheduled">Hẹn giờ đăng</option><option value="pending_review">Chờ duyệt</option></select></div><div><label>Ngày giờ đăng / hẹn giờ</label><input id="date" type="datetime-local"></div><div><label>Tags (cách nhau dấu phẩy)</label><input id="tags" placeholder="du-lich, topik"></div></div>
+<p><label class="m"><input type="checkbox" id="featc"> Đưa vào “Bài nổi bật” ở trang chủ</label> &nbsp; <button id="cvb">Chọn ảnh bìa</button><input type="file" id="cvf" accept="image/*" hidden><img id="cvp" hidden> <button id="cvx" class="dg" hidden>Bỏ ảnh bìa</button></p>
+<div class="tb" id="tb"><button data-m="**|**"><b>B</b></button><button data-m="*|*"><i>I</i></button><button data-m="__|__"><u>U</u></button><button data-m="\n## |">Tiêu đề</button><button data-m="\n### |">Tiêu đề nhỏ</button><button data-m="\n> |">Trích dẫn</button><button data-m="\n- |">Danh sách</button><button data-a="link">Liên kết</button><button data-a="img">Chèn ảnh…</button><button data-a="yt">Video YouTube</button><input type="file" id="imf" accept="image/*" multiple hidden></div>
+<textarea id="body" placeholder="Viết ở đây…"></textarea><p class="m" id="note"></p><p><button class="pri" id="save">Lưu</button> <button id="saved">Lưu nháp</button> <button id="pub">Công khai ngay</button> <button id="prev">Xem trước</button> <button id="back">← Danh sách</button> <span id="auto" class="m"></span></p><div id="pv" hidden></div></section>
+<section id="t-inbox" hidden><h2>Bình luận <span class="m">(chờ duyệt ở trên cùng)</span></h2><div id="cms"></div><h2>Tin nhắn gửi cho mình</h2><div id="mss"></div></section></div></div><div id="dlg"><div class="c" id="dc"></div></div><div id="msg"></div>
+<script type="module">
+import { SUPABASE_URL as U, SUPABASE_KEY as K } from './config.js';
+const $ = s => document.querySelector(s), media = p => `${U}/storage/v1/object/public/media/${p}`;
+const esc = s => (s || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const slugify = (s, n = 60) => (s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n).replace(/-+$/, '') || 'bai';
+const ST = { draft: 'Nháp', pending_review: 'Chờ duyệt', published: 'Công khai', private: 'Riêng tư', scheduled: 'Hẹn giờ', trash: 'Thùng rác' };
+let tok = sessionStorage.getItem('tok'), cats = [], cur = null, dirty = false, off = 0, feat = [];
+const say = t => { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(say.t); say.t = setTimeout(() => m.style.display = 'none', 5000); };
+async function api(path, o = {}) { const r = await fetch(U + path, { ...o, headers: { apikey: K, Authorization: 'Bearer ' + (tok || K), ...(o.headers || {}) } }); if (r.status === 401) { logout(); throw new Error('Phiên đăng nhập hết hạn, hãy đăng nhập lại.'); } if (!r.ok) throw new Error('Lỗi ' + r.status + ': ' + (await r.text()).slice(0, 160)); const t = await r.text(); r.total = 0; const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') Object.defineProperty(v, '_total', { value: +((r.headers.get('content-range') || '/0').split('/')[1]) || 0, enumerable: false }); return v; }
+const J = { 'Content-Type': 'application/json' }, R = { ...J, Prefer: 'return=representation' };
+function logout() { tok = null; sessionStorage.removeItem('tok'); $('#login').hidden = false; $('#app').hidden = true; }
+$('#go').onclick = async () => { try { const r = await fetch(U + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: K, ...J }, body: JSON.stringify({ email: $('#em').value.trim(), password: $('#pw').value }) }); const d = await r.json(); if (!d.access_token) return say('Sai email hoặc mật khẩu.'); tok = d.access_token; sessionStorage.setItem('tok', tok); start(); } catch (e) { say(e.message); } };
+$('#out').onclick = logout;
+function tab(t) { for (const x of ['posts', 'edit', 'inbox']) $('#t-' + x).hidden = x !== t; document.querySelectorAll('.tabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); if (t === 'inbox') inbox(); }
+document.querySelector('.tabs').onclick = e => { const t = e.target.dataset.t; if (t) { if (t === 'edit' && !cur) openEditor(null); else tab(t); } };
+function md(src) {
+  const img = u => /^https?:/.test(u) ? u : media(u);
+  const inl = x => esc(x).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => `<img loading="lazy" alt="${a}" src="${img(u)}">`).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>').replace(/__(.+?)__/g, '<u>$1</u>');
+  const out = []; let para = [], list = null;
+  const flush = () => { if (para.length) out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = []; }, close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of src.replace(/\r/g, '').split('\n')) {
+    const l = raw.trimEnd(); let m;
+    if (!l.trim()) { flush(); close(); continue; }
+    if ((m = l.match(/^@\[youtube\]\((.+)\)$/))) { flush(); close(); const id = (m[1].match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/) || [])[1]; if (id) out.push(`<iframe loading="lazy" allowfullscreen src="https://www.youtube.com/embed/${id}"></iframe>`); continue; }
+    if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { flush(); close(); const k = m[1].length >= 3 ? 3 : 2; out.push(`<h${k}>${inl(m[2])}</h${k}>`); continue; }
+    if ((m = l.match(/^>\s?(.*)$/))) { flush(); close(); out.push(`<blockquote>${inl(m[1])}</blockquote>`); continue; }
+    if ((m = l.match(/^(?:[-*]|(\d+)\.)\s+(.*)$/))) { flush(); const t = m[1] ? 'ol' : 'ul'; if (list !== t) { close(); out.push(`<${t}>`); list = t; } out.push(`<li>${inl(m[2])}</li>`); continue; }
+    close(); para.push(l);
+  }
+  flush(); close();
+  return out.join('').replace(/>([^<]+)</g, (m, t) => '>' + t.replace(/([\u3131-\u318e\uac00-\ud7af]+(?:[ ]+[\u3131-\u318e\uac00-\ud7af]+)*)/g, '<span lang="ko">$1</span>') + '<');
+}
+
+// ---------- danh sách bài ----------
+async function loadFeat() { const st = await api('/rest/v1/site_settings?key=eq.featured&select=value'); feat = (st[0] && st[0].value && st[0].value.slugs) || []; const t = feat.length ? await api(`/rest/v1/posts?slug=in.(${feat.join(',')})&select=slug,title`) : []; const T = Object.fromEntries(t.map(x => [x.slug, x.title])); $('#feat').innerHTML = feat.map((s, i) => `<div class="fe"><span>${esc(T[s] || s)}</span><button data-f="up" data-i="${i}">↑</button><button data-f="dn" data-i="${i}">↓</button><button class="dg" data-f="rm" data-i="${i}">✕</button></div>`).join('') || '<p class="m">Chưa chọn bài nổi bật nào.</p>'; }
+async function saveFeat() { let r = await api('/rest/v1/site_settings?key=eq.featured', { method: 'PATCH', headers: R, body: JSON.stringify({ value: { slugs: feat } }) }); if (!r || !r.length) r = await api('/rest/v1/site_settings', { method: 'POST', headers: R, body: JSON.stringify({ key: 'featured', value: { slugs: feat } }) }); return r; }
+$('#feat').onclick = e => { const f = e.target.dataset.f, i = +e.target.dataset.i; if (!f) return; if (f === 'rm') feat.splice(i, 1); else { const j = f === 'up' ? i - 1 : i + 1; if (j < 0 || j >= feat.length) return; [feat[i], feat[j]] = [feat[j], feat[i]]; } loadFeat.render(); };
+loadFeat.render = async () => { const t = feat.length ? await api(`/rest/v1/posts?slug=in.(${feat.join(',')})&select=slug,title`) : []; const T = Object.fromEntries(t.map(x => [x.slug, x.title])); $('#feat').innerHTML = feat.map((s, i) => `<div class="fe"><span>${esc(T[s] || s)}</span><button data-f="up" data-i="${i}">↑</button><button data-f="dn" data-i="${i}">↓</button><button class="dg" data-f="rm" data-i="${i}">✕</button></div>`).join('') || '<p class="m">Chưa chọn bài nổi bật nào.</p>'; };
+$('#sfeat').onclick = async () => { try { const r = await saveFeat(); say(r && r.length ? 'Đã lưu thứ tự bài nổi bật.' : 'Không lưu được: chưa có quyền admin.'); } catch (e) { say(e.message); } };
+async function list(reset) {
+  if (reset) { off = 0; $('#list').innerHTML = ''; }
+  const fs = $('#fs').value, fc = $('#fc').value, q = $('#fq').value.replace(/[*%"(),\\]/g, ' ').trim();
+  let p = `/rest/v1/posts?select=id,slug,title,status,published_at,source,categories(name)&order=published_at.desc&limit=30&offset=${off}` + (fs ? `&status=eq.${fs}` : '&status=neq.trash') + (fc ? `&category_id=eq.${fc}` : '') + (q ? `&title=ilike.*${encodeURIComponent(q)}*` : '');
+  const d = await api(p, { headers: { Prefer: 'count=exact' } }); $('#tot').textContent = `(${d._total} bài)`;
+  $('#list').insertAdjacentHTML('beforeend', d.map(x => `<div class="row" data-id="${x.id}" data-slug="${x.slug}"><div><span class="bd ${x.status}">${ST[x.status] || x.status}</span><span class="bd">${x.source === 'site' ? 'Viết trên web' : 'Từ Threads'}</span><span class="m">${(x.published_at || '').slice(0, 10)} · ${esc(x.categories ? x.categories.name : '—')}</span><div class="t">${esc(x.title || '(không tiêu đề)')}</div></div><div class="acts"><button data-a="edit">Sửa</button>${x.status === 'trash' ? '<button data-a="restore">Khôi phục</button><button class="dg" data-a="del">Xóa vĩnh viễn</button>' : `${x.status === 'published' ? '<button data-a="hide">Ẩn</button>' : '<button data-a="pubn">Công khai</button>'}<button data-a="star">★</button><button data-a="merge">Ghép vào bài khác</button><button class="dg" data-a="trash">Thùng rác</button>`}</div></div>`).join('') || (off ? '' : '<p class="m">Không có bài nào.</p>'));
+  off += d.length; $('#more').hidden = d.length < 30;
+}
+$('#more').onclick = () => list(false); $('#fs').onchange = $('#fc').onchange = () => list(true); let tq; $('#fq').oninput = () => { clearTimeout(tq); tq = setTimeout(() => list(true), 350); }; $('#newp').onclick = () => openEditor(null);
+$('#list').onclick = async e => {
+  const a = e.target.dataset.a, row = e.target.closest('.row'); if (!a || !row) return; const id = row.dataset.id;
+  try {
+    if (a === 'edit') return openEditor(id);
+    if (a === 'star') { if (!feat.includes(row.dataset.slug)) feat.push(row.dataset.slug); await loadFeat.render(); return say('Đã thêm vào danh sách nổi bật. Bấm “Lưu thứ tự” để áp dụng.'); }
+    if (a === 'merge') return mergeDlg(id);
+    if (a === 'del') { if (!confirm('Xóa vĩnh viễn bài này? Không khôi phục được.')) return; await api(`/rest/v1/posts?id=eq.${id}`, { method: 'DELETE' }); say('Đã xóa.'); return list(true); }
+    const s = { pubn: 'published', hide: 'private', trash: 'trash', restore: 'draft' }[a]; if (a === 'trash' && !confirm('Chuyển bài này vào thùng rác (ẩn khỏi web)?')) return;
+    const r = await api(`/rest/v1/posts?id=eq.${id}`, { method: 'PATCH', headers: R, body: JSON.stringify({ status: s }) }); if (!r || !r.length) return say('Không có quyền: chạy 02_cap_quyen_admin.sql cho email này.'); say('Đã cập nhật: ' + ST[s]); list(true);
+  } catch (er) { say(er.message); }
+};
+// ---------- ghép bài ----------
+function mergeDlg(child) {
+  $('#dlg').style.display = 'flex'; $('#dc').innerHTML = '<h2>Ghép bài này vào bài nào?</h2><p class="m">Nội dung và ảnh của bài này sẽ thành phần nối tiếp ở cuối bài mẹ. Bài này được chuyển vào thùng rác.</p><p><input id="ms" placeholder="Gõ tiêu đề bài mẹ…" style="width:100%"></p><div id="mr"></div><p><button id="mx">Hủy</button></p>';
+  $('#mx').onclick = () => $('#dlg').style.display = 'none'; let t; $('#ms').oninput = () => { clearTimeout(t); t = setTimeout(async () => { const q = $('#ms').value.replace(/[*%"(),\\]/g, ' ').trim(); if (!q) return; const d = await api(`/rest/v1/posts?select=id,title,published_at&title=ilike.*${encodeURIComponent(q)}*&status=neq.trash&id=neq.${child}&order=published_at.desc&limit=8`); $('#mr').innerHTML = d.map(x => `<div class="card" style="cursor:pointer" data-p="${x.id}">${(x.published_at || '').slice(0, 10)} · ${esc(x.title)}</div>`).join('') || '<p class="m">Không thấy.</p>'; }, 350); };
+  $('#mr').onclick = async e => { const c = e.target.closest('[data-p]'); if (!c || !confirm('Ghép vào bài: ' + c.textContent + ' ?')) return; try { await mergeInto(child, c.dataset.p); $('#dlg').style.display = 'none'; say('Đã ghép xong.'); list(true); } catch (er) { say(er.message); } };
+}
+async function mergeInto(ch, pa) {
+  const [x] = await api(`/rest/v1/posts?id=eq.${ch}&select=id,body,original_text,published_at,threads_src_index`);
+  const [np] = await api('/rest/v1/post_parts', { method: 'POST', headers: R, body: JSON.stringify({ post_id: pa, position: 9999, body: x.body, original_text: x.original_text, posted_at: x.published_at, show: true, threads_src_index: x.threads_src_index }) });
+  await api(`/rest/v1/media?post_id=eq.${ch}`, { method: 'PATCH', headers: J, body: JSON.stringify({ part_id: np.id, post_id: null }) });
+  await api(`/rest/v1/post_parts?post_id=eq.${ch}&id=neq.${np.id}`, { method: 'PATCH', headers: J, body: JSON.stringify({ post_id: pa }) });
+  await api(`/rest/v1/posts?id=eq.${ch}`, { method: 'PATCH', headers: J, body: JSON.stringify({ status: 'trash' }) });
+  const ps = await api(`/rest/v1/post_parts?post_id=eq.${pa}&select=id&order=posted_at.asc,position.asc`);
+  for (let i = 0; i < ps.length; i++) await api(`/rest/v1/post_parts?id=eq.${ps[i].id}`, { method: 'PATCH', headers: J, body: JSON.stringify({ position: i }) });
+}
+// ---------- trình soạn thảo ----------
+const loc = iso => { const d = iso ? new Date(iso) : new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function openEditor(id) {
+  tab('edit'); $('#pv').hidden = true;
+  if (!id) { cur = { id: null, source: 'site', cover: null }; $('#et').textContent = 'Bài mới'; for (const k of ['title', 'tags', 'body']) $('#' + k).value = ''; $('#status').value = 'draft'; $('#date').value = loc(); $('#cat').value = cats[0] ? cats[0].id : ''; $('#featc').checked = false; setCover(null); }
+  else {
+    const [p] = await api(`/rest/v1/posts?id=eq.${id}&select=*,post_tags(tags(slug))`); cur = { id: p.id, source: p.source, slug: p.slug, cover: p.cover_path };
+    $('#et').textContent = 'Sửa bài' + (p.source === 'threads' ? ' (nhập từ Threads)' : ''); $('#title').value = p.title || ''; $('#body').value = p.body || ''; $('#cat').value = p.category_id || ''; $('#status').value = ['draft', 'published', 'private', 'scheduled', 'pending_review'].includes(p.status) ? p.status : 'draft';
+    $('#date').value = loc(p.status === 'scheduled' ? p.scheduled_at : p.published_at); $('#tags').value = (p.post_tags || []).map(x => x.tags.slug).join(', '); $('#featc').checked = feat.includes(p.slug); setCover(p.cover_path);
+  }
+  $('#note').textContent = cur.source === 'threads' ? 'Bài nhập từ Threads: nội dung là văn bản thường (không có định dạng đậm/nghiêng). Bản gốc vẫn được giữ riêng.' : 'Định dạng: **đậm**, *nghiêng*, __gạch chân__, ## tiêu đề, > trích dẫn, - danh sách, [chữ](đường dẫn), ảnh và video chèn bằng nút phía trên.';
+  document.querySelectorAll('#tb button[data-m]').forEach(b => b.disabled = cur.source === 'threads'); dirty = false;
+}
+function setCover(p) { cur.cover = p; $('#cvp').hidden = $('#cvx').hidden = !p; if (p) $('#cvp').src = media(p); }
+async function uploadImage(file) {
+  const b = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/webp', .8)), path = `site/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
+  await api(`/storage/v1/object/media/${path}`, { method: 'POST', headers: { 'Content-Type': 'image/webp', 'x-upsert': 'true' }, body: blob }); return path;
+}
+const ins = (txt, pre = '', post = '') => { const t = $('#body'), a = t.selectionStart, b = t.selectionEnd, sel = t.value.slice(a, b); t.setRangeText(pre + (sel || txt) + post, a, b, 'end'); t.focus(); dirty = true; };
+$('#tb').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) { const [pre, post] = b.dataset.m.replace(/\\n/g, '\n').split('|'); return ins('chữ', pre, post); }
+  if (b.dataset.a === 'link') { const u = prompt('Dán đường dẫn (https://…):'); if (u) ins('chữ liên kết', '[', `](${u})`); }
+  if (b.dataset.a === 'yt') { const u = prompt('Dán link video YouTube:'); if (u) ins('', '\n@[youtube](' + u + ')\n'); }
+  if (b.dataset.a === 'img') $('#imf').click();
+};
+$('#imf').onchange = async e => { for (const f of e.target.files) { try { say('Đang tải ảnh lên…'); const p = await uploadImage(f); ins('', `\n![](${p})\n`); say('Đã chèn ảnh.'); } catch (er) { say('Không tải được ảnh: ' + er.message); } } e.target.value = ''; };
+$('#cvb').onclick = () => $('#cvf').click(); $('#cvx').onclick = () => { setCover(null); dirty = true; };
+$('#cvf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { say('Đang tải ảnh bìa…'); setCover(await uploadImage(f)); dirty = true; say('Đã đặt ảnh bìa. Nhớ bấm Lưu.'); } catch (er) { say('Không tải được: ' + er.message); } e.target.value = ''; };
+['title', 'body', 'tags', 'cat', 'status', 'date'].forEach(i => $('#' + i).addEventListener('input', () => dirty = true));
+$('#prev').onclick = () => { const pv = $('#pv'); pv.hidden = !pv.hidden; if (!pv.hidden) pv.innerHTML = `<h2>${esc($('#title').value)}</h2>` + (cur.cover ? `<img src="${media(cur.cover)}">` : '') + (cur.source === 'site' ? md($('#body').value) : `<div style="white-space:pre-line">${esc($('#body').value)}</div>`); };
+async function saveTags(id) {
+  const names = $('#tags').value.split(',').map(x => slugify(x.trim(), 40)).filter(x => x && x !== 'bai'); await api(`/rest/v1/post_tags?post_id=eq.${id}`, { method: 'DELETE' }); if (!names.length) return;
+  await api('/rest/v1/tags?on_conflict=slug', { method: 'POST', headers: { ...J, Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(names.map(s => ({ slug: s, name: s }))) });
+  const t = await api(`/rest/v1/tags?slug=in.(${names.join(',')})&select=id,slug`); await api('/rest/v1/post_tags', { method: 'POST', headers: { ...J, Prefer: 'return=minimal' }, body: JSON.stringify(t.map(x => ({ post_id: id, tag_id: x.id }))) });
+}
+async function save(status, quiet) {
+  const title = $('#title').value.trim(); if (!title && !$('#body').value.trim()) return say('Hãy nhập tiêu đề hoặc nội dung.');
+  status = status || $('#status').value; const when = new Date($('#date').value || Date.now()).toISOString(); if (status === 'scheduled' && new Date(when) < new Date()) return say('Giờ hẹn phải ở tương lai.');
+  const row = { title: title || null, body: $('#body').value, category_id: $('#cat').value || null, status, published_at: when, scheduled_at: status === 'scheduled' ? when : null, cover_path: cur.cover, lang: 'vi' }; if (cur.source === 'threads') row.manually_edited = true;
+  try {
+    let r; if (cur.id) r = await api(`/rest/v1/posts?id=eq.${cur.id}`, { method: 'PATCH', headers: R, body: JSON.stringify(row) });
+    else { row.source = 'site'; row.slug = `${when.slice(0, 10)}-${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`; r = await api('/rest/v1/posts', { method: 'POST', headers: R, body: JSON.stringify(row) }); }
+    if (!r || !r.length) return say('Không lưu được: tài khoản này chưa có quyền admin (chạy 02_cap_quyen_admin.sql).');
+    cur.id = r[0].id; cur.slug = r[0].slug; await saveTags(cur.id);
+    const has = feat.includes(cur.slug); if ($('#featc').checked !== has) { if ($('#featc').checked) feat.push(cur.slug); else feat = feat.filter(s => s !== cur.slug); await saveFeat(); }
+    $('#status').value = status; dirty = false; $('#et').textContent = 'Sửa bài'; if (quiet) $('#auto').textContent = 'Đã tự lưu nháp lúc ' + new Date().toLocaleTimeString('vi-VN'); else say('Đã lưu (' + ST[status] + ').');
+  } catch (e) { say(e.message); }
+}
+$('#save').onclick = () => save(); $('#saved').onclick = () => save('draft'); $('#pub').onclick = () => { $('#date').value = $('#status').value === 'published' && cur.id ? $('#date').value : loc(); save('published'); }; $('#back').onclick = () => { tab('posts'); list(true); loadFeat.render(); };
+setInterval(() => { if (!$('#t-edit').hidden && dirty && $('#status').value === 'draft' && ($('#title').value.trim() || $('#body').value.trim())) save('draft', true); }, 30000);
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+// ---------- bình luận & tin nhắn ----------
+async function inbox() {
+  const cm = await api('/rest/v1/comments?select=id,name,body,status,created_at,posts(title)&order=created_at.desc&limit=60'); cm.sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+  $('#cms').innerHTML = cm.map(c => `<div class="card" data-id="${c.id}"><span class="bd ${c.status === 'approved' ? 'published' : 'draft'}">${{ pending: 'Chờ duyệt', approved: 'Đã duyệt', hidden: 'Đã ẩn' }[c.status]}</span><b>${esc(c.name || 'Ẩn danh')}</b> <span class="m">${(c.created_at || '').slice(0, 10)} · ${esc(c.posts ? c.posts.title : '')}</span><div>${esc(c.body)}</div><button data-c="approved">Duyệt</button> <button data-c="hidden">Ẩn</button> <button class="dg" data-c="del">Xóa</button></div>`).join('') || '<p class="m">Chưa có bình luận.</p>';
+  const ms = await api('/rest/v1/messages?select=*&order=created_at.desc&limit=60');
+  $('#mss').innerHTML = ms.map(m => `<div class="card" data-id="${m.id}"><span class="bd ${m.is_read ? '' : 'draft'}">${m.is_read ? 'Đã đọc' : 'Mới'}</span><b>${esc(m.name || 'Ẩn danh')}</b> <span class="m">${(m.created_at || '').slice(0, 10)} · ${esc(m.contact || 'không để lại liên lạc')}</span><div>${esc(m.message)}</div><button data-m2="read">Đã đọc</button> <button class="dg" data-m2="del">Xóa</button></div>`).join('') || '<p class="m">Chưa có tin nhắn.</p>';
+}
+$('#cms').onclick = async e => { const c = e.target.dataset.c, id = e.target.closest('.card')?.dataset.id; if (!c) return; try { if (c === 'del') { if (!confirm('Xóa bình luận này?')) return; await api(`/rest/v1/comments?id=eq.${id}`, { method: 'DELETE' }); } else await api(`/rest/v1/comments?id=eq.${id}`, { method: 'PATCH', headers: J, body: JSON.stringify({ status: c }) }); inbox(); } catch (er) { say(er.message); } };
+$('#mss').onclick = async e => { const c = e.target.dataset.m2, id = e.target.closest('.card')?.dataset.id; if (!c) return; try { if (c === 'del') { if (!confirm('Xóa tin nhắn này?')) return; await api(`/rest/v1/messages?id=eq.${id}`, { method: 'DELETE' }); } else await api(`/rest/v1/messages?id=eq.${id}`, { method: 'PATCH', headers: J, body: JSON.stringify({ is_read: true }) }); inbox(); } catch (er) { say(er.message); } };
+async function start() {
+  try { cats = await api('/rest/v1/categories?select=id,name&order=sort_order'); const o = cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); $('#cat').innerHTML = o; $('#fc').innerHTML = '<option value="">Mọi chuyên mục</option>' + o; $('#login').hidden = true; $('#app').hidden = false; await loadFeat.render().catch(() => 0); const s = await api('/rest/v1/site_settings?key=eq.featured&select=value'); feat = (s[0] && s[0].value && s[0].value.slugs) || []; await loadFeat.render(); await list(true); } catch (e) { say(e.message); }
+}
+if (tok) start();
+</script></body></html>
