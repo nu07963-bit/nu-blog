@@ -45,6 +45,7 @@ function md(src) {
   flush(); close();
   return out.join('').replace(/>([^<]+)</g, (m, t) => '>' + t.replace(/([\u3131-\u318e\uac00-\ud7af]+(?:[ ]+[\u3131-\u318e\uac00-\ud7af]+)*)/g, '<span lang="ko">$1</span>') + '<');
 }
+const ICON = { facebook: '<svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>', instagram: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>', threads: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>' };
 let CATS = [], SET = null;
 const shade = (h, p) => '#' + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(p >= 0 ? v + (255 - v) * p : v * (1 + p)).toString(16).padStart(2, '0'); }).join('');
 function theme(th) { if (!th) return; const rs = document.documentElement.style; if (th.banner) { rs.setProperty('--b1', shade(th.banner, .1)); rs.setProperty('--b2', shade(th.banner, -.06)); } else { rs.removeProperty('--b1'); rs.removeProperty('--b2'); } const m = { bg: '--bg', ink: '--ink', mut: '--mut', accent: '--ol', soft: '--olb', ln: '--ln', paper: '--paper', cream: '--cream' }; for (const k in m) if (th[k]) document.documentElement.style.setProperty(m[k], th[k]); }
@@ -56,7 +57,7 @@ function chrome(path) {
   $('#nav').innerHTML = links.map(([h, l]) => `<a href="${h}" data-l class="${h === path || (h !== '/' && path.startsWith(h + '/')) ? 'on' : ''}">${esc(l)}</a>`).join('');
   const so = (SET.social && SET.social.links) || [];
   $('#ft').innerHTML = `<div class="box"><h3>${t('ft')}</h3><div>${t('fts')}</div><input id="mn" placeholder="${t('nph')}" maxlength="60"><input id="mc" placeholder="${t('cph')}" maxlength="120"><input class="hp" id="mh" tabindex="-1" autocomplete="off"><textarea id="mm" placeholder="${t('mph')}" maxlength="2000"></textarea><button class="btn pri" id="ms">${t('send')}</button><div id="mr"></div></div>
-  ${so.length ? `<div class="so">${so.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('')}</div>` : ''}<div class="cp" lang="en">© ${new Date().getFullYear()} Nữ · Learning, exploring and becoming</div>`;
+  ${so.length ? `<div class="so">${so.map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}" title="${esc(l.name)}">${ICON[(l.name || '').toLowerCase()] || esc(l.name)}</a>`).join('')}</div>` : ''}<div class="cp" lang="en">© ${new Date().getFullYear()} Nữ · Learning, exploring and becoming</div>`;
   $('#ms').onclick = async () => { const m = $('#mm').value.trim(), r = $('#mr'); if (!m) return; if ($('#mh').value) { r.textContent = t('thx'); return; } if (Date.now() - (+localStorage.getItem('msgAt') || 0) < 60000) { r.textContent = t('err'); return; }
     try { await ins('messages', { name: $('#mn').value.trim() || null, contact: $('#mc').value.trim() || null, message: m, lang }); localStorage.setItem('msgAt', Date.now()); $('#mm').value = ''; r.textContent = t('thx'); } catch (e) { r.textContent = t('err'); } };
 }
@@ -112,7 +113,7 @@ async function actions(p) {
   let n = lk.total, liked = mine.length > 0;
   const box = $('#ac'); if (!box) return;
   box.className = 'act';
-  box.innerHTML = `<button class="btn" id="lk">${liked ? '♥' : '♡'} ${t('like')} (<span id="ln">${n}</span>)</button><button class="btn" id="cp">${t('copy')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a><a class="btn" target="_blank" rel="noopener" href="https://www.threads.com/intent/post?text=${encodeURIComponent(url)}">Threads</a>
+  box.innerHTML = `<button class="btn" id="lk">${liked ? '♥' : '♡'} ${t('like')} (<span id="ln">${n}</span>)</button><button class="btn" id="cp">${t('copy')}</button>
   <h3 style="margin:24px 0 6px">${t('cm')} (${cms.length})</h3>${cms.map(m => `<div class="cm"><b>${esc(m.name || '…')}</b> <span class="meta">${date(m.created_at)}</span><div>${ko(m.body)}</div></div>`).join('')}
   <p><input id="cn" placeholder="${t('yname')}" maxlength="60"></p><p><textarea id="cb" placeholder="${t('ycm')}" maxlength="1000"></textarea></p><button class="btn pri" id="cs">${t('send')}</button> <span id="cr" class="meta"></span>`;
   $('#lk').onclick = async () => { if (liked) return; liked = true; try { await ins('post_likes', { post_id: p.id, client: c }); n++; $('#ln').textContent = n; $('#lk').firstChild.textContent = '♥ ' + t('like') + ' ('; $('#lk').firstChild.textContent = '♥ ' + t('like') + ' ('; } catch (e) { liked = false; } };
