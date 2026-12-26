@@ -79,5 +79,18 @@ html[data-pat="stars"] body::before{-webkit-mask-image:url("data:image/svg+xml,%
 .mback{transform:rotateY(180deg);background:var(--paper) repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--ol) 24%,transparent) 31px 32px);box-shadow:0 12px 28px rgba(40,25,10,.5);border-radius:3px;padding:26px 22px 18px 46px;overflow:auto;line-height:32px;color:var(--ink)}
 .mback::before{content:"";position:absolute;left:32px;top:0;bottom:0;border-left:2px solid rgba(214,110,120,.45)}.mback .ld{font-size:13px;color:var(--mut);line-height:20px}.mback h3{margin:2px 0 0;font:700 22px/32px 'Baloo 2','Times New Roman','Noto Serif','Batang',sans-serif}.mback .lp{font-size:14px;color:var(--mut);line-height:32px}.mback .lb{white-space:pre-line;font-size:17px;line-height:32px}.mback .sig{font:italic 26px/32px 'Cormorant Garamond',Georgia,serif;text-align:right;color:var(--mut)}
 .mx,.mflip{position:absolute;border:0;cursor:pointer;font:inherit;background:var(--paper);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.3)}.mx{top:-14px;right:-10px;width:32px;height:32px;border-radius:50%;z-index:5}.mflip{bottom:-48px;left:50%;transform:translateX(-50%);padding:7px 18px;border-radius:20px}
+
+.wallbox{position:relative;max-width:1120px;margin:34px auto 10px;padding:30px 22px 6px;background:color-mix(in srgb,var(--olb) 50%,var(--bg));border:2px dashed color-mix(in srgb,var(--ol) 35%,transparent);border-radius:18px}
+.peek{position:absolute;right:22px;top:-50px;width:72px;height:72px;pointer-events:none}.peek svg{width:100%;height:100%}
+.wall{display:block;column-count:4;column-gap:30px;padding:10px 0 0}
+@media(max-width:1000px){.wall{column-count:3}}@media(max-width:720px){.wall{column-count:2;column-gap:16px}.wallbox{padding:26px 10px 4px}}@media(max-width:430px){.wall{column-count:1}}
+.mem{display:block;width:max-content;max-width:100%;break-inside:avoid;margin:0 auto 40px}
+.mf{width:min(calc(var(--iw)*1px + 20px),100%);box-sizing:border-box}.mf img{width:100%;aspect-ratio:var(--ar);height:auto;object-fit:cover}
+.ms{width:min(calc(var(--iw)*1px + 20px),100%);box-sizing:border-box}.ms img{width:100%;box-sizing:border-box;height:auto;margin-bottom:8px;border:3px solid #fff}
+.mem .pin{background:color-mix(in srgb,var(--ol) 38%,#fff);opacity:.88}
+.mem[data-d="pin"] .pin{width:16px;height:16px;border-radius:50%;margin-left:-8px;top:-8px;background:var(--ol);box-shadow:0 2px 3px rgba(0,0,0,.3);transform:none;opacity:1}
+.mem[data-d="heart"] .pin{width:24px;height:24px;margin-left:-12px;top:-13px;background:var(--ol);transform:none;box-shadow:none;opacity:1;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 38s-14-8.8-14-18a8 8 0 0 1 14-4.8A8 8 0 0 1 36 20c0 9.2-14 18-14 18z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 38s-14-8.8-14-18a8 8 0 0 1 14-4.8A8 8 0 0 1 36 20c0 9.2-14 18-14 18z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
+.mfront .mf{transform:none}.mfront .ms{transform:none}
+.adm{border-style:dashed!important}
 </style></head><body><header><div id="lg"></div><div id="mas"></div><a class="brand" href="/" data-l>Nữ</a><span class="slo" lang="en">Learning, exploring and becoming</span><nav id="nav"></nav></header>
 <main id="app" class="wrap">…</main><footer id="ft"></footer><div id="md" hidden></div><script type="module" src="/app.js"></script></body></html>
